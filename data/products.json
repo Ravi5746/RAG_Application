@@ -1,0 +1,112 @@
+[
+  {
+    "product_id": "p001",
+    "name": "Aashirvaad Superior MP Whole Wheat Atta",
+    "category": "Grocery",
+    "subCategory": "Flour",
+    "price": 290,
+    "discount": 10,
+    "unit": "10 Kg",
+    "stock": 50,
+    "description": "Premium whole wheat atta made from MP wheat, rich in fiber, ideal for soft rotis."
+  },
+  {
+    "product_id": "p002",
+    "name": "Fortune Chakki Fresh Atta",
+    "category": "Grocery",
+    "subCategory": "Flour",
+    "price": 270,
+    "discount": 0,
+    "unit": "10 Kg",
+    "stock": 30,
+    "description": "Fresh chakki ground wheat flour for healthy and tasty rotis."
+  },
+  {
+    "product_id": "p003",
+    "name": "Amul Full Cream Milk",
+    "category": "Dairy",
+    "subCategory": "Milk",
+    "price": 68,
+    "discount": 0,
+    "unit": "1 Litre",
+    "stock": 100,
+    "description": "Fresh full cream milk with 6% fat content, pasteurized and homogenized."
+  },
+  {
+    "product_id": "p004",
+    "name": "Mother Dairy Toned Milk",
+    "category": "Dairy",
+    "subCategory": "Milk",
+    "price": 58,
+    "discount": 0,
+    "unit": "1 Litre",
+    "stock": 80,
+    "description": "Toned milk with 3% fat, ideal for daily use, rich in calcium and vitamins."
+  },
+  {
+    "product_id": "p005",
+    "name": "India Gate Basmati Rice",
+    "category": "Grocery",
+    "subCategory": "Rice",
+    "price": 450,
+    "discount": 5,
+    "unit": "5 Kg",
+    "stock": 40,
+    "description": "Premium aged basmati rice with long grains, ideal for biryani and pulao."
+  },
+  {
+    "product_id": "p006",
+    "name": "Daawat Rozana Basmati Rice",
+    "category": "Grocery",
+    "subCategory": "Rice",
+    "price": 380,
+    "discount": 0,
+    "unit": "5 Kg",
+    "stock": 25,
+    "description": "Everyday basmati rice with great aroma and taste for daily cooking."
+  },
+  {
+    "product_id": "p007",
+    "name": "Amul Butter",
+    "category": "Dairy",
+    "subCategory": "Butter",
+    "price": 55,
+    "discount": 0,
+    "unit": "100 g",
+    "stock": 60,
+    "description": "Pasteurized butter made from fresh cream, perfect for cooking and spreading."
+  },
+  {
+    "product_id": "p008",
+    "name": "Saffola Gold Refined Oil",
+    "category": "Grocery",
+    "subCategory": "Cooking Oil",
+    "price": 180,
+    "discount": 8,
+    "unit": "1 Litre",
+    "stock": 45,
+    "description": "Blended edible vegetable oil with rice bran and sunflower oil, good for heart health."
+  },
+  {
+    "product_id": "p009",
+    "name": "Tata Salt",
+    "category": "Grocery",
+    "subCategory": "Salt",
+    "price": 24,
+    "discount": 0,
+    "unit": "1 Kg",
+    "stock": 200,
+    "description": "Iodized vacuum evaporated salt, free-flowing and hygienic."
+  },
+  {
+    "product_id": "p010",
+    "name": "Aashirvaad Multigrain Atta",
+    "category": "Grocery",
+    "subCategory": "Flour",
+    "price": 310,
+    "discount": 5,
+    "unit": "5 Kg",
+    "stock": 20,
+    "description": "Multigrain flour with wheat, soya, channa, oat and maize for nutritious rotis."
+  }
+]
