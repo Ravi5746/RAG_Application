@@ -17,3 +17,4 @@ async def ping_redis()->bool:
       return await redis_client.ping()
     except Exception:
       return False
+
