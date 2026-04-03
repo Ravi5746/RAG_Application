@@ -1,42 +1,120 @@
-from db.qdrant import qdrant_client,COLLECTION
+import logging
+from db.qdrant import qdrant_client, COLLECTION
 from rag.embedder import embed_text
+from models.intent_output import IntentFilters
+from qdrant_client.models import Filter, FieldCondition, Range, MatchValue
 
-def retrieve_products(query:str,top_k:int=3)->list[dict]:
+logger = logging.getLogger(__name__)
+
+
+def build_qdrant_filter(filters: IntentFilters) -> Filter | None:
     """
-    Core retrieval function.
+    Convert our IntentFilters Pydantic model into a Qdrant Filter object.
 
-    Steps:
-    1. Embed the user query into a 384-dim vector
-    2. Ask Qdrant to find the top_k most similar vectors
-    3. Return their payloads (the product metadata we stored)
+    Qdrant filters work like SQL WHERE clauses but for vector search.
+    You can combine semantic similarity with hard constraints:
+      "find semantically similar products AND effective_price <= 200"
 
-    The score returned is cosine similarity: 1.0 = identical, 0.0 = completely different.
-    In practice, scores above 0.5 are a decent match.
-    Scores below 0.3 mean the query and product are semantically very different.
-
-    Print the scores while learning — it helpsM you understand
-    what "similar" actually means in vector space.
+    This is what Phase 1 was missing — price filters were in the query
+    string but Qdrant ignored them because it only sees vectors.
+    Now the price constraint is enforced at the database level.
     """
-    query_vector=embed_text(query)
-    result=qdrant_client.query_points(
-        collection_name=COLLECTION,
-        query=query_vector,
-        limit=top_k,
-        with_payload=True,
-        with_vectors=False
-    )
-    products=[]
-    for hit in result.points:
-        product=hit.payload
-        product["similarity_score"]=round(hit.score,4)
+    conditions = []
+
+    if filters.price_max is not None:
+        conditions.append(
+            FieldCondition(
+                key="effective_price",
+                range=Range(lte=filters.price_max)
+            )
+        )
+
+    if filters.price_min is not None:
+        conditions.append(
+            FieldCondition(
+                key="effective_price",
+                range=Range(gte=filters.price_min)
+            )
+        )
+
+    if filters.category:
+        conditions.append(
+            FieldCondition(
+                key="category",
+                match=MatchValue(value=filters.category)
+            )
+        )
+
+    if filters.subCategory:
+        conditions.append(
+            FieldCondition(
+                key="subCategory",
+                match=MatchValue(value=filters.subCategory)
+            )
+        )
+
+    if filters.in_stock_only:
+        conditions.append(
+            FieldCondition(
+                key="stock",
+                range=Range(gte=1)
+            )
+        )
+
+    if not conditions:
+        return None
+
+    return Filter(must=conditions)
+
+
+def retrieve_products(
+    query: str,
+    top_k: int = 10,
+    filters: IntentFilters = None
+) -> list[dict]:
+    """
+    Semantic retrieval from Qdrant with optional metadata filtering.
+
+    top_k is now 10 by default (was 3 in Phase 1) because fusion.py
+    will cut to top 5 after combining with Meilisearch results.
+    You need more candidates going in to get better results coming out.
+
+    The filter is applied server-side in Qdrant — only vectors that
+    match the filter are candidates for similarity scoring.
+    This is fundamentally different from post-filtering — you get
+    top_k results that ALL satisfy the constraints.
+    """
+    query_vector = embed_text(query)
+    qdrant_filter = build_qdrant_filter(filters) if filters else None
+
+    search_params = {
+        "collection_name": COLLECTION,
+        "query_vector": query_vector,
+        "limit": top_k,
+        "with_payload": True,
+        "with_vectors": False,
+    }
+
+    if qdrant_filter:
+        search_params["query_filter"] = qdrant_filter
+
+    try:
+        results = qdrant_client.search(**search_params)
+    except Exception as e:
+        logger.error(f"[Qdrant] Search failed: {e}")
+        return []
+
+    products = []
+    for hit in results:
+        product = dict(hit.payload)
+        product["semantic_score"] = round(hit.score, 4)
+        product["keyword_score"] = 0.0   # will be filled by fusion.py
         products.append(product)
+
+    logger.info(f"[Qdrant] Retrieved {len(products)} products for query='{query[:50]}'")
     return products
-def search_by_text(query:str,top_k:int=5)->list[dict]:
-    """
-    Direct search endpoint — returns products without calling Groq.
-    Used for autocomplete and /search API endpoint.
-    Same as retrieve_products but with a higher default top_k
-    and no score threshold filtering.
-    """
-    return retrieve_products(query, top_k=top_k)
-        
+
+
+def search_by_text(query: str, top_k: int = 5) -> list[dict]:
+    """Direct search for /search endpoint — unchanged behavior from Phase 1."""
+    return retrieve_products(query=query, top_k=top_k)
