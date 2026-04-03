@@ -99,7 +99,7 @@ def retrieve_products(
         search_params["query_filter"] = qdrant_filter
 
     try:
-        results = qdrant_client.search(**search_params)
+        results = qdrant_client.query_points(**search_params)
     except Exception as e:
         logger.error(f"[Qdrant] Search failed: {e}")
         return []
