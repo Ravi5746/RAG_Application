@@ -9,7 +9,7 @@ load_dotenv()
 
 logger=logging.getLogger(__name__)
 groq_client=Groq(api_key=os.getenv("GROQ_API_KEY"))
-MODEL=""
+MODEL="llama-3.1-8b-instant"
 
 OUT_OF_SCOPE_RESPONSE={
       "answer": (
@@ -73,9 +73,11 @@ def check_scope(query:str,last_user_message:str="")->bool:
             temperature=0,
             max_tokens=20
         )
+        raw = response.choices[0].message.content.strip()
+
         raw = raw.replace("```json", "").replace("```", "").strip()
 
-        parsed=json.load(raw)
+        parsed=json.loads(raw)
         result=parsed.get("in_scope","True")
         logger.info(f"[Guard] qyery='{clean_query[:50]}' in_scope={result} ")
         return bool(result)
@@ -83,6 +85,6 @@ def check_scope(query:str,last_user_message:str="")->bool:
          logger.warning(f"[Guard] JSON parse failed for query='{clean_query[:50]}'. Failing open.")
          return True
     except Exception as e:
-        logger.warning(f"[Guard] Groq call failed: {e}. Failing open.")
+        logger.warning(f"[Guard] Groq call failed: {e}.  Failing open.")
         return True
 

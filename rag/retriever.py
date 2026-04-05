@@ -89,7 +89,7 @@ def retrieve_products(
 
     search_params = {
         "collection_name": COLLECTION,
-        "query_vector": query_vector,
+        "query": query_vector,
         "limit": top_k,
         "with_payload": True,
         "with_vectors": False,
@@ -105,7 +105,7 @@ def retrieve_products(
         return []
 
     products = []
-    for hit in results:
+    for hit in results.points:
         product = dict(hit.payload)
         product["semantic_score"] = round(hit.score, 4)
         product["keyword_score"] = 0.0   # will be filled by fusion.py

@@ -1,7 +1,7 @@
 import os
 import json
 import logging
-from db.redis import redis_client
+from db.redis_client import redis_client
 
 logger = logging.getLogger(__name__)
 

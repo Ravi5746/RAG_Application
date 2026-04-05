@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import Optional
 
 
 class ProductCard(BaseModel):
@@ -8,15 +9,21 @@ class ProductCard(BaseModel):
     subCategory: str
     price: float
     effective_price: float
-    discount: float
+    discount: float = 0.0
     unit: str
     stock: int
     similarity_score: float = 0.0
+    semantic_score: float = 0.0
+    keyword_score: float = 0.0
+    fusion_score: float = 0.0
 
 
 class ChatResponse(BaseModel):
     answer: str
     products: list[ProductCard]
+    followups: list[str] = []
+    intent: str = "product_search"
+    cached: bool = False
     query: str
 
 
@@ -35,3 +42,5 @@ class HealthResponse(BaseModel):
     status: str
     qdrant: str
     groq: str
+    redis: str = "not checked"
+    meilisearch: str = "not checked"

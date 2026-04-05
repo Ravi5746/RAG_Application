@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  meilisearch:
+    image: getmeili/meilisearch:latest
+    container_name: meilisearch
+    ports:
+      - "7700:7700"
+    environment:
+      - MEILI_MASTER_KEY=xJK3lnzKUNHSa9wsxW7LchvfzT7H5YmJsxxe1NaQP9g    # 🔑 Set your password here
+      - MEILI_ENV=production                            # Enforces master key usage
+    volumes:
+      - meilisearch_data:/meili_data
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant_rag
+    ports:
+      - "6333:6333"   # REST API
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+volumes:
+  meilisearch_data:
+  qdrant_data:
+  redis_data:
